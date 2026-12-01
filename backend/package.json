@@ -1,0 +1,40 @@
+{
+  "name": "ffs-backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "FFS fast-food Telegram Mini App — Backend API",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "postinstall": "prisma generate",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev --name init",
+    "prisma:deploy": "prisma migrate deploy",
+    "prisma:studio": "prisma studio",
+    "telegram:setup": "tsx scripts/setup-webhook.ts",
+    "telegram:preview": "tsx scripts/preview-receipt.ts",
+    "telegram:chatid": "tsx scripts/find-chat-id.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "6.2.1",
+    "cors": "2.8.5",
+    "dotenv": "16.4.7",
+    "express": "4.21.2",
+    "helmet": "8.0.0",
+    "zod": "3.24.1"
+  },
+  "devDependencies": {
+    "@types/cors": "2.8.17",
+    "@types/express": "4.17.21",
+    "@types/node": "22.10.7",
+    "prisma": "6.2.1",
+    "tsx": "4.19.2",
+    "typescript": "5.7.3"
+  }
+}

@@ -1,0 +1,115 @@
+// ============================================================
+// FFS Backend — Prisma schema (PostgreSQL)
+// ------------------------------------------------------------
+//   npx prisma migrate dev --name init   (birinchi marta)
+//   npx prisma migrate deploy            (serverda)
+// ============================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum OrderStatus {
+  NEW
+  ACCEPTED
+  COOKING
+  ON_THE_WAY
+  DELIVERED
+  CANCELLED
+}
+
+enum DeliveryType {
+  DELIVERY
+  PICKUP
+}
+
+enum NotifyState {
+  PENDING // hali yuborilmagan
+  SENT // oshxona guruhiga yuborildi
+  SKIPPED // sozlamalar yo'q (chat id / token bo'sh)
+  FAILED // yuborishda xato
+}
+
+enum OrderItemKind {
+  PRODUCT
+  BUMP
+}
+
+model Order {
+  id     String      @id @default(cuid())
+  /// Inson o'qiydigan raqam: FFS-00042
+  number Int         @unique @default(autoincrement())
+  status OrderStatus @default(NEW)
+
+  deliveryType DeliveryType @default(DELIVERY)
+
+  customerName  String
+  customerPhone String
+  address       String?
+  comment       String?
+
+  /// Barcha summalar so'mda, butun son
+  itemsTotal Int
+  bumpsTotal Int
+  total      Int
+
+  /// Telegram foydalanuvchisi (id juda katta bo'lishi mumkin — String)
+  tgUserId    String?
+  tgUsername  String?
+  tgFirstName String?
+  tgLastName  String?
+
+  /// Oshxona guruhiga yuborilgan xabar
+  kitchenChatId    String?
+  kitchenMessageId Int?
+  notifyState      NotifyState @default(PENDING)
+  notifyError      String?
+
+  source    String   @default("telegram-mini-app")
+  clientIp  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  items  OrderItem[]
+  events OrderEvent[]
+
+  @@index([status, createdAt])
+  @@index([customerPhone])
+}
+
+model OrderItem {
+  id      String @id @default(cuid())
+  orderId String
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  kind OrderItemKind @default(PRODUCT)
+  /// Menyudagi id: "p1" yoki "bump-fries"
+  refId String
+  title String
+
+  unitPrice Int
+  qty       Int
+  lineTotal Int
+  note      String?
+
+  @@index([orderId])
+}
+
+model OrderEvent {
+  id      String @id @default(cuid())
+  orderId String
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  fromStatus OrderStatus?
+  toStatus   OrderStatus
+  /// "telegram:123456", "api", "system"
+  actor      String
+  createdAt  DateTime     @default(now())
+
+  @@index([orderId, createdAt])
+}

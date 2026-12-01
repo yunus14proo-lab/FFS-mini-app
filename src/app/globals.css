@@ -1,0 +1,222 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   FFS — "EMBER" dizayn tizimi
+   Qorong'i asos + olovli neon urg'ular + yirik display tipografika
+   ============================================================ */
+
+:root {
+  --ffs-void: #08070a;
+  --ffs-base: #0e0c11;
+  --ffs-panel: #16131b;
+  --ffs-ember: #ff2d1f;
+  --ffs-flame: #ff6a00;
+  --ffs-gold: #ffc24d;
+
+  --tg-viewport-stable-height: 100vh;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+
+  color-scheme: dark;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  padding: 0;
+  margin: 0;
+  background: var(--ffs-base);
+  color: #f6f3f0;
+  overscroll-behavior-y: none;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* ---------- Fon: ikki olovli nur + vinyetka ---------- */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(38rem 32rem at 6% -6%, rgba(255, 45, 31, 0.26), transparent 62%),
+    radial-gradient(32rem 30rem at 104% 10%, rgba(255, 106, 0, 0.2), transparent 64%),
+    radial-gradient(40rem 34rem at 50% 118%, rgba(255, 45, 31, 0.16), transparent 66%),
+    var(--ffs-base);
+}
+
+/* ---------- Grain (don) tekstura — "qimmat" his beradi ---------- */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0.045;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ============================================================
+   Komponent utilitalari
+   ============================================================ */
+
+@layer components {
+  /* ---------- Display tipografika ---------- */
+  .display {
+    @apply font-display uppercase leading-[0.88] tracking-tightest;
+  }
+
+  /* Olovli gradient matn */
+  .text-ember {
+    @apply bg-ember-grad bg-clip-text text-transparent;
+  }
+
+  /* ---------- Yuzalar ---------- */
+
+  /* Asosiy qorong'i karta */
+  .panel {
+    @apply rounded-[24px] border border-ffs-line bg-ffs-panel/85 shadow-pit backdrop-blur-xl;
+  }
+
+  /* Ko'tarilgan qatlam (sheet, nav) */
+  .panel-raised {
+    @apply border border-white/9 bg-ffs-raised/90 backdrop-blur-2xl;
+  }
+
+  /* Ember chekkali karta — aktiv/tanlangan holat */
+  .panel-hot {
+    @apply rounded-[24px] border border-ffs-flame/35 bg-ffs-panel shadow-ember;
+  }
+
+  /* ---------- Tugmalar ---------- */
+
+  .btn-ember {
+    @apply relative inline-flex items-center justify-center gap-2 overflow-hidden
+           rounded-[18px] bg-ember-grad px-5 py-3.5 font-display text-[15px]
+           uppercase tracking-wide text-black shadow-ember
+           transition-transform duration-150 active:scale-[0.97]
+           disabled:opacity-50 disabled:active:scale-100;
+  }
+
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-[18px]
+           border border-white/12 bg-white/5 px-4 py-3 text-[14.5px]
+           font-semibold text-ffs-text backdrop-blur-md
+           transition-all duration-150 active:scale-[0.97] active:bg-white/10;
+  }
+
+  /* ---------- Input ---------- */
+  .field {
+    @apply w-full rounded-[16px] border border-white/10 bg-black/35 px-4 py-3.5
+           text-[15px] text-ffs-text placeholder:text-ffs-faint outline-none
+           transition-all duration-200
+           focus:border-ffs-flame/55 focus:bg-black/50
+           focus:ring-4 focus:ring-ffs-ember/15;
+  }
+
+  /* ---------- Kategoriya chipi ---------- */
+  .chip {
+    @apply inline-flex shrink-0 items-center gap-1.5 rounded-full border
+           border-white/10 bg-white/5 px-4 py-2 text-[13px] font-bold
+           uppercase tracking-wide text-ffs-dim backdrop-blur-md
+           transition-all duration-200 active:scale-[0.96];
+  }
+  .chip-active {
+    @apply border-transparent bg-ember-grad text-black shadow-ember-sm;
+  }
+
+  /* ---------- Ember orb: emoji fallback uchun "yonayotgan" doira ---------- */
+  .orb {
+    @apply relative flex items-center justify-center overflow-hidden;
+    background:
+      radial-gradient(circle at 50% 58%, rgba(255, 106, 0, 0.38) 0%, transparent 62%),
+      radial-gradient(circle at 50% 42%, rgba(255, 45, 31, 0.3) 0%, transparent 70%),
+      #120f16;
+  }
+  /* Orb ichidagi nafas oluvchi halqa */
+  .orb::after {
+    content: "";
+    position: absolute;
+    inset: 18%;
+    border-radius: 9999px;
+    background: radial-gradient(circle, rgba(255, 170, 60, 0.35) 0%, transparent 68%);
+    filter: blur(10px);
+    animation: breathe 4s ease-in-out infinite;
+  }
+
+  /* ---------- Hisob chiptasi (savatcha) uchun teshikli chekka ---------- */
+  .ticket-edge {
+    mask-image: radial-gradient(circle at 10px 50%, transparent 7px, black 7.5px);
+    -webkit-mask-image: radial-gradient(
+      circle at 10px 50%,
+      transparent 7px,
+      black 7.5px
+    );
+  }
+
+  /* ---------- Skeleton ---------- */
+  .skeleton {
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.04) 25%,
+      rgba(255, 255, 255, 0.09) 37%,
+      rgba(255, 255, 255, 0.04) 63%
+    );
+    background-size: 200% 100%;
+    @apply animate-shimmer rounded-[24px];
+  }
+
+  /* ---------- Ingichka olovli ajratgich ---------- */
+  .rule-ember {
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 106, 0, 0.5),
+      transparent
+    );
+  }
+}
+
+/* iOS'da input zoom bo'lmasligi uchun */
+input,
+textarea,
+select {
+  font-size: 16px;
+}
+
+textarea {
+  resize: none;
+}
+
+::selection {
+  background: rgba(255, 106, 0, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
